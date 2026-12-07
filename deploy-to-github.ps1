@@ -39,7 +39,10 @@ $plainToken = [System.Runtime.InteropServices.Marshal]::PtrToStringAuto([System.
 $remoteUrl = "https://" + $githubUser + ":" + $plainToken + "@github.com/" + $githubUser + "/" + $repoName + ".git"
 
 Write-Host "=== Привязка репозитория ===" -ForegroundColor Cyan
-git remote remove origin 2>$null
+# Удаляем старый origin, если он есть (не останавливаем скрипт если нет)
+try {
+    git remote remove origin -ErrorAction SilentlyContinue
+} catch {}
 git remote add origin $remoteUrl
 git branch -M main
 

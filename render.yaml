@@ -8,14 +8,28 @@ services:
     envVars:
       - key: PYTHON_VERSION
         value: "3.11"
+      # SMTP (перенесено из вашего smtp.json)
+      - key: XIV_SMTP_HOST
+        value: "smtp.gmail.com"
+      - key: XIV_SMTP_PORT
+        value: "587"
+      - key: XIV_SMTP_SSL
+        value: "false"
+      - key: XIV_SMTP_USER
+        value: "xiviverity@gmail.com"
+      - key: XIV_SMTP_PASSWORD
+        value: "nfgvybihszmogjqv"
+      - key: XIV_SMTP_FROM
+        value: "XIVIVERITY <xiviverity@gmail.com>"
+      - key: BASE_URL
+        value: "https://xiviverity.onrender.com"
+      # AUTO_VERIFY=0 — письма с подтверждением будут отправляться на почту
       - key: AUTO_VERIFY
-        value: "1"
+        value: "0"
       - key: PORT
         value: "3000"
       - key: DATA_DIR
         value: "/opt/render/project/src/data"
-      - key: BASE_URL
-        value: "https://xiviverity.onrender.com"
     disk:
       name: xiviverity-data
       mountPath: /opt/render/project/src/data

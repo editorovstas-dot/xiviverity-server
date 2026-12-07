@@ -2,7 +2,7 @@
 # Скрипт для загрузки проекта XIVIVERITY на GitHub
 # Запуск: в PowerShell из папки C:\Users\A\gather выполните .\deploy-to-github.ps1
 
-$ErrorActionPreference = "Stop"
+$ErrorActionPreference = "Continue"
 
 $folder = "C:\Users\A\gather"
 $repoName = "xiviverity-server"
@@ -22,10 +22,14 @@ git init
 git config user.name "XIVIVERITY Deploy"
 git config user.email "deploy@xiviverity.local"
 git add .
-git commit -m "Initial commit: XIVIVERITY server" 2>$null
 
-if ($LASTEXITCODE -ne 0) {
-    Write-Host "Коммит уже был сделан или ничего не изменилось" -ForegroundColor Yellow
+# Проверяем, есть ли изменения для коммита
+$status = git status --porcelain
+if ($status) {
+    git commit -m "Initial commit: XIVIVERITY server"
+    Write-Host "Коммит создан" -ForegroundColor Green
+} else {
+    Write-Host "Нет изменений для коммита (уже закоммичено)" -ForegroundColor Yellow
 }
 
 Write-Host "=== Введите ваш логин GitHub ===" -ForegroundColor Cyan
@@ -35,15 +39,17 @@ Write-Host "=== Введите ваш Personal Access Token ===" -ForegroundColo
 $githubToken = Read-Host "Токен" -AsSecureString
 $plainToken = [System.Runtime.InteropServices.Marshal]::PtrToStringAuto([System.Runtime.InteropServices.Marshal]::SecureStringToBSTR($githubToken))
 
-# Собираем URL через конкатенацию, чтобы избежать ошибок с двоеточием в PowerShell
-$remoteUrl = "https://" + $githubUser + ":" + $plainToken + "@github.com/" + $githubUser + "/" + $repoName + ".git"
+# Проверяем, есть ли уже remote origin
+$remotes = git remote
+$hasOrigin = ($remotes -contains "origin")
 
-Write-Host "=== Привязка репозитория ===" -ForegroundColor Cyan
-# Удаляем старый origin, если он есть (не останавливаем скрипт если нет)
-try {
-    git remote remove origin -ErrorAction SilentlyContinue
-} catch {}
-git remote add origin $remoteUrl
+if ($hasOrigin) {
+    git remote set-url origin ("https://" + $githubUser + ":" + $plainToken + "@github.com/" + $githubUser + "/" + $repoName + ".git")
+} else {
+    git remote add origin ("https://" + $githubUser + ":" + $plainToken + "@github.com/" + $githubUser + "/" + $repoName + ".git")
+}
+
+Write-Host "=== Переключаем ветку на main ===" -ForegroundColor Cyan
 git branch -M main
 
 Write-Host "=== Загрузка на GitHub ===" -ForegroundColor Cyan

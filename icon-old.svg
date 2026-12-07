@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64" role="img" aria-label="XIVIVERITY">
+  <rect width="64" height="64" rx="15" fill="#6d5bff"/>
+  <path fill="#ffffff" d="M20 14H44a10 10 0 0 1 10 10v18a10 10 0 0 1-10 10H28l-12 9v-9h4a10 10 0 0 1-10-10V24a10 10 0 0 1 10-10Z"/>
+  <path d="M24 23 40 39M40 23 24 39" fill="none" stroke="#6d5bff" stroke-width="7" stroke-linecap="round"/>
+</svg>

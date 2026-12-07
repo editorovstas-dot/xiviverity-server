@@ -1,0 +1,1046 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="dark">
+<link rel="icon" type="image/svg+xml" href="/icon.svg">
+<title>Войти — XIVIVERITY</title>
+<style>
+  :root {
+    --bg:            #313338;
+    --bg-panel:      #2b2d31;
+    --bg-deep:       #1e1f22;
+    --bg-input:      #1e1f22;
+    --bg-input-hover:#232428;
+    --line:          #3f4147;
+    --line-soft:     #2e3035;
+
+    --text:          #dbdee1;
+    --text-strong:   #f2f3f5;
+    --text-muted:    #949ba4;
+    --text-faint:    #6d6f78;
+
+    --brand:         #5865f2;
+    --brand-hover:   #4752c4;
+    --brand-active:  #3c45a5;
+    --link:          #00a8fc;
+
+    --danger:        #fa777c;
+    --danger-bg:     rgba(242, 63, 67, .1);
+    --success:       #23a55a;
+    --success-bg:    rgba(35, 165, 90, .1);
+
+    --radius:        4px;
+    --font: "gg sans", "Segoe UI", -apple-system, BlinkMacSystemFont, Roboto, Helvetica, Arial, sans-serif;
+  }
+
+  * { box-sizing: border-box; }
+  html, body { height: 100%; }
+  body {
+    margin: 0;
+    background: var(--bg);
+    color: var(--text);
+    font: 400 15px/1.45 var(--font);
+    -webkit-font-smoothing: antialiased;
+    text-rendering: optimizeLegibility;
+  }
+  button { font: inherit; color: inherit; background: none; border: 0; cursor: pointer; }
+  input  { font: inherit; color: inherit; }
+  a { color: var(--link); text-decoration: none; }
+  a:hover { text-decoration: underline; }
+  ::selection { background: rgba(88, 101, 242, .4); }
+
+  /* ============ layout ============ */
+  .shell { display: flex; min-height: 100vh; }
+
+  /* ============ left: brand pane ============ */
+  .brand-pane {
+    position: relative;
+    flex: 1 1 auto;
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    padding: 40px 56px 32px;
+    background: var(--bg-deep);
+    overflow: hidden;
+    isolation: isolate;
+  }
+  .brand-pane::before {
+    content: "";
+    position: absolute;
+    inset: -30%;
+    z-index: -2;
+    background:
+      radial-gradient(680px 460px at 22% 18%, rgba(88, 101, 242, .22), transparent 68%),
+      radial-gradient(560px 520px at 82% 76%, rgba(35, 165, 90, .10), transparent 70%);
+    animation: drift 26s ease-in-out infinite alternate;
+  }
+  .brand-pane::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    background-image:
+      linear-gradient(rgba(255, 255, 255, .032) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(255, 255, 255, .032) 1px, transparent 1px);
+    background-size: 48px 48px;
+    -webkit-mask-image: radial-gradient(ellipse 78% 62% at 50% 42%, #000 20%, transparent 78%);
+    mask-image: radial-gradient(ellipse 78% 62% at 50% 42%, #000 20%, transparent 78%);
+  }
+  @keyframes drift {
+    from { transform: translate3d(-2%, -1%, 0) scale(1); }
+    to   { transform: translate3d(2%, 2%, 0) scale(1.08); }
+  }
+
+  .brand-top { display: flex; align-items: center; gap: 10px; }
+  .mark { width: 30px; height: 30px; color: var(--text-strong); flex: none; }
+  .brand-name {
+    font-size: 19px; font-weight: 700; letter-spacing: -.02em; color: var(--text-strong);
+  }
+
+  .brand-main {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    width: 100%;
+    max-width: 470px;
+    margin: 0 auto;
+    padding: 32px 0;
+  }
+  .brand-main h2 {
+    margin: 0 0 14px;
+    font-size: clamp(26px, 2.1vw, 34px);
+    line-height: 1.22;
+    font-weight: 700;
+    letter-spacing: -.025em;
+    color: var(--text-strong);
+  }
+  .brand-main > p {
+    margin: 0;
+    max-width: 400px;
+    font-size: 15px;
+    color: var(--text-muted);
+  }
+
+  /* ============ chat mock ============ */
+  .mock {
+    margin-top: 34px;
+    background: var(--bg-panel);
+    border: 1px solid var(--line);
+    border-radius: 10px;
+    overflow: hidden;
+    box-shadow:
+      0 26px 70px -28px rgba(0, 0, 0, .9),
+      0 1px 0 rgba(255, 255, 255, .04) inset;
+    animation: rise .8s .1s cubic-bezier(.2, .7, .2, 1) both;
+  }
+  @keyframes rise {
+    from { transform: translateY(18px); }
+    to   { transform: translateY(0); }
+  }
+  .mock-bar {
+    display: flex; align-items: center; gap: 8px;
+    padding: 12px 16px;
+    border-bottom: 1px solid var(--line-soft);
+    color: var(--text-muted);
+  }
+  .mock-bar .hash { width: 17px; height: 17px; color: var(--text-faint); flex: none; }
+  .mock-channel { font-size: 14px; font-weight: 600; color: var(--text-strong); }
+  .mock-divider { width: 1px; height: 16px; background: var(--line); margin: 0 4px; }
+  .mock-topic { font-size: 12px; color: var(--text-faint); }
+  .mock-bar-icons { margin-left: auto; display: flex; gap: 14px; color: var(--text-faint); }
+  .mock-bar-icons svg { width: 16px; height: 16px; }
+
+  .mock-body { padding: 14px 16px 6px; display: flex; flex-direction: column; gap: 14px; }
+  .m { display: flex; gap: 12px; animation: rise .6s cubic-bezier(.2,.7,.2,1) both; animation-delay: calc(.35s + var(--i) * .13s); }
+  .av {
+    flex: none;
+    width: 32px; height: 32px;
+    border-radius: 50%;
+    background: var(--c);
+    display: grid; place-items: center;
+    font-size: 13px; font-weight: 700; color: #fff;
+    user-select: none;
+  }
+  .av-img { object-fit: cover; object-position: 60% 42%; }
+  .m-c { min-width: 0; padding-top: 1px; }
+  .m-h { display: flex; align-items: center; gap: 8px; }
+  .m-h b { font-size: 14px; font-weight: 600; color: var(--text-strong); }
+  .m-h time { font-size: 11px; color: var(--text-faint); }
+  .m-c p { margin: 2px 0 0; font-size: 14px; line-height: 1.4; color: var(--text); }
+
+  .typing-dots { display: inline-flex; gap: 3px; margin-left: 2px; }
+  .typing-dots i {
+    width: 5px; height: 5px; border-radius: 50%; background: var(--text-faint);
+    animation: blink 1.3s infinite ease-in-out;
+  }
+  .typing-dots i:nth-child(2) { animation-delay: .18s; }
+  .typing-dots i:nth-child(3) { animation-delay: .36s; }
+  @keyframes blink { 0%, 60%, 100% { opacity: .25; } 30% { opacity: 1; } }
+
+  .mock-input {
+    display: flex; align-items: center; gap: 10px;
+    margin: 10px 16px 16px;
+    padding: 10px 12px;
+    background: #383a40;
+    border-radius: 8px;
+    font-size: 13px; color: var(--text-faint);
+  }
+  .mock-input svg { margin-left: auto; width: 17px; height: 17px; color: var(--text-faint); }
+
+  .brand-foot { font-size: 12px; color: var(--text-faint); }
+
+  /* ============ right: form pane ============ */
+  .form-pane {
+    flex: 0 0 480px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 48px 40px;
+    background: var(--bg);
+  }
+  .form-wrap {
+    width: 100%;
+    max-width: 416px;
+    animation: slideUp .45s cubic-bezier(.2,.7,.2,1) both;
+  }
+  @keyframes slideUp {
+    from { transform: translateY(12px); }
+    to   { transform: translateY(0); }
+  }
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(8px); }
+    to   { opacity: 1; transform: translateY(0); }
+  }
+
+  .mobile-brand { display: none; }
+
+  .panel-form { display: none; }
+  .panel-form.active { display: block; }
+  .panel-form.enter { animation: fadeUp .32s cubic-bezier(.2,.7,.2,1) both; }
+
+  h1 {
+    margin: 0 0 8px;
+    font-size: 24px;
+    font-weight: 700;
+    letter-spacing: -.02em;
+    text-align: center;
+    color: var(--text-strong);
+  }
+  .sub {
+    margin: 0 0 24px;
+    font-size: 15px;
+    text-align: center;
+    color: var(--text-muted);
+  }
+
+  /* ---------- alerts ---------- */
+  .alert {
+    display: none;
+    margin-bottom: 16px;
+    padding: 10px 12px 10px 34px;
+    position: relative;
+    border-radius: var(--radius);
+    font-size: 13.5px;
+    line-height: 1.4;
+  }
+  .alert::before {
+    content: "";
+    position: absolute; left: 12px; top: 13px;
+    width: 14px; height: 14px;
+    border-radius: 50%;
+    background: currentColor;
+    opacity: .9;
+  }
+  .alert.error   { display: block; color: var(--danger);  background: var(--danger-bg);  border: 1px solid rgba(242,63,67,.28); }
+  .alert.success { display: block; color: var(--success); background: var(--success-bg); border: 1px solid rgba(35,165,90,.28); }
+  .alert.shake { animation: shake .38s cubic-bezier(.36,.07,.19,.97); }
+  @keyframes shake {
+    10%, 90% { transform: translateX(-1px); }
+    20%, 80% { transform: translateX(2px); }
+    30%, 50%, 70% { transform: translateX(-3px); }
+    40%, 60% { transform: translateX(3px); }
+  }
+
+  /* ---------- fields ---------- */
+  .field { margin-bottom: 18px; }
+  .label {
+    display: block;
+    margin-bottom: 8px;
+    font-size: 12px;
+    font-weight: 700;
+    letter-spacing: .02em;
+    text-transform: uppercase;
+    color: #b5bac1;
+  }
+  .req { color: var(--danger); font-weight: 700; }
+
+  .input {
+    width: 100%;
+    height: 42px;
+    padding: 0 12px;
+    background: var(--bg-input);
+    border: 1px solid var(--bg-input);
+    border-radius: var(--radius);
+    font-size: 15px;
+    color: var(--text);
+    outline: none;
+    transition: border-color .12s ease, background .12s ease;
+  }
+  .input::placeholder { color: var(--text-faint); }
+  .input:hover { background: var(--bg-input-hover); border-color: var(--bg-input-hover); }
+  .input:focus { border-color: var(--brand); background: var(--bg-input-hover); }
+
+  .input-wrap { position: relative; }
+  .input-wrap .input { padding-right: 44px; }
+  .field-hint {
+    overflow: hidden; max-height: 0; opacity: 0; transform: translateY(-6px);
+    color: var(--text-muted); font-size: 12px; line-height: 1.4;
+    transition: max-height .25s ease, opacity .25s ease, transform .25s ease, margin .25s ease;
+  }
+  .field:hover .field-hint,
+  .field:focus-within .field-hint {
+    max-height: 40px; opacity: 1; transform: translateY(0); margin-top: 8px;
+  }
+  .dob-row { display: flex; gap: 8px; }
+  .dob-row select {
+    flex: 1; min-width: 0; height: 42px;
+    background: var(--bg-input); border: 1px solid var(--line);
+    border-radius: var(--radius); padding: 0 10px; color: var(--text);
+    font-size: 14px; appearance: none; cursor: pointer;
+  }
+  .dob-row select:focus { outline: none; border-color: var(--brand); }
+  .dob-row option { background: var(--bg-input); color: var(--text); }
+  .pwd-toggle {
+    position: absolute; top: 0; right: 0;
+    width: 42px; height: 42px;
+    display: grid; place-items: center;
+    color: var(--text-faint);
+    border-radius: var(--radius);
+  }
+  .pwd-toggle:hover { color: var(--text-muted); }
+  .pwd-toggle svg { width: 19px; height: 19px; }
+
+  .row-between {
+    display: flex; align-items: center; justify-content: space-between;
+    gap: 12px;
+    margin: -2px 0 20px;
+    font-size: 13.5px;
+  }
+  .check { display: inline-flex; align-items: center; gap: 8px; cursor: pointer; color: var(--text-muted); user-select: none; }
+  .check input {
+    appearance: none; -webkit-appearance: none;
+    width: 16px; height: 16px; margin: 0;
+    background: var(--bg-input);
+    border: 1px solid #6d6f78;
+    border-radius: 3px;
+    display: grid; place-content: center;
+    cursor: pointer;
+    transition: background .12s, border-color .12s;
+  }
+  .check input:checked { background: var(--brand); border-color: var(--brand); }
+  .check input:checked::after {
+    content: "";
+    width: 9px; height: 5px;
+    border-left: 2px solid #fff;
+    border-bottom: 2px solid #fff;
+    transform: rotate(-45deg) translateY(-1px);
+  }
+  .check:hover input { border-color: #8b8d94; }
+  .link-forgot { font-size: 13.5px; color: var(--text-muted); }
+  .link-forgot:hover { color: var(--text-strong); text-decoration: none; }
+
+  /* ---------- buttons ---------- */
+  .btn {
+    position: relative;
+    width: 100%;
+    height: 44px;
+    border-radius: var(--radius);
+    font-size: 15px;
+    font-weight: 600;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 9px;
+    transition: background .12s ease, color .12s ease, border-color .12s ease, transform .06s ease;
+  }
+  .btn:active { transform: translateY(1px); }
+  .btn:disabled { cursor: not-allowed; }
+
+  .btn-primary { background: var(--brand); color: #fff; }
+  .btn-primary:hover:not(:disabled) { background: var(--brand-hover); }
+  .btn-primary:active:not(:disabled) { background: var(--brand-active); }
+  .btn-primary:disabled { background: var(--brand-hover); opacity: .7; }
+
+  .btn.is-loading { color: transparent; pointer-events: none; }
+  .btn.is-loading::after {
+    content: "";
+    position: absolute;
+    width: 18px; height: 18px;
+    border: 2px solid rgba(255, 255, 255, .35);
+    border-top-color: #fff;
+    border-radius: 50%;
+    animation: spin .65s linear infinite;
+  }
+  @keyframes spin { to { transform: rotate(360deg); } }
+
+  .btn-ghost {
+    background: transparent;
+    color: var(--text);
+    border: 1px solid #4e5058;
+    font-weight: 500;
+    font-size: 14.5px;
+  }
+  .btn-ghost:hover { background: rgba(78, 80, 88, .3); border-color: #5d6068; }
+  .btn-ghost svg { width: 18px; height: 18px; color: var(--text-muted); }
+
+  .divider {
+    display: flex; align-items: center; gap: 14px;
+    margin: 18px 0;
+    font-size: 12px; font-weight: 600; letter-spacing: .04em;
+    color: var(--text-faint);
+  }
+  .divider::before, .divider::after {
+    content: ""; flex: 1; height: 1px; background: var(--line-soft);
+  }
+
+  .switch {
+    margin: 20px 0 0;
+    font-size: 14px;
+    color: var(--text-muted);
+  }
+  .switch a { font-weight: 500; }
+
+  .legal {
+    margin: 18px 0 0;
+    font-size: 12px;
+    line-height: 1.5;
+    color: var(--text-faint);
+  }
+  .legal a { color: var(--link); }
+
+  /* ---------- verification / recovery ---------- */
+  .hidden { display: none !important; }
+  .info-panel { text-align: center; }
+  .mail-icon {
+    width: 52px; height: 52px; margin: 0 auto 20px;
+    border-radius: 14px; background: rgba(88, 101, 242, .14);
+    display: grid; place-items: center; color: var(--brand);
+  }
+  .mail-icon svg { width: 26px; height: 26px; }
+  .info-panel .sub b { color: var(--text-strong); font-weight: 600; }
+  .demo-box {
+    text-align: left;
+    margin: 0 0 18px;
+    padding: 14px 16px;
+    background: var(--bg-panel);
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+    font-size: 13px;
+    line-height: 1.5;
+    color: var(--text-muted);
+  }
+  .demo-title {
+    font-size: 11px; font-weight: 700; letter-spacing: .04em;
+    text-transform: uppercase; color: #f0b232; margin-bottom: 6px;
+  }
+  .demo-box code { color: var(--text-strong); font-size: 12.5px; }
+  .demo-box a { display: inline-block; margin-top: 8px; font-weight: 600; word-break: break-all; }
+  .warn-note {
+    margin: 0 0 18px;
+    padding: 10px 12px;
+    background: rgba(240, 178, 50, .1);
+    border: 1px solid rgba(240, 178, 50, .28);
+    border-radius: var(--radius);
+    color: #f0b232;
+    font-size: 13px;
+    line-height: 1.45;
+    text-align: left;
+  }
+
+  /* ---------- misc ---------- */
+  .hint {
+    margin: 8px 0 0;
+    font-size: 12.5px;
+    color: var(--text-faint);
+  }
+  :focus-visible { outline: 2px solid var(--brand); outline-offset: 2px; }
+  .input:focus-visible, .pwd-toggle:focus-visible { outline: none; }
+
+  /* ============ responsive ============ */
+  @media (max-width: 1040px) {
+    .form-pane { flex: 0 0 440px; padding: 40px 32px; }
+    .brand-pane { padding: 32px 36px 24px; }
+    .brand-main h2 br { display: none; }
+  }
+  @media (max-width: 900px) {
+    .brand-pane { display: none; }
+    .form-pane { flex: 1 1 auto; padding: 40px 24px; }
+    .mobile-brand {
+      display: flex; align-items: center; justify-content: center; gap: 10px;
+      margin-bottom: 28px;
+    }
+    .mobile-brand .mark { width: 26px; height: 26px; }
+    .mobile-brand .brand-name { font-size: 17px; }
+  }
+  @media (max-width: 420px) {
+    .form-pane { padding: 28px 16px; }
+    h1 { font-size: 21px; }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after { animation: none !important; transition: none !important; }
+  }
+</style>
+</head>
+<body>
+<div class="shell">
+
+  <!-- ================= brand pane ================= -->
+  <aside class="brand-pane">
+    <div class="brand-top">
+      <svg class="mark" viewBox="0 0 64 64" aria-hidden="true">
+        <path d="M15 23 8 9 26 16Z" fill="currentColor"/><path d="M49 23 56 9 38 16Z" fill="currentColor"/><path d="M32 12c-10.5 0-18 7.5-18 18.5C14 41 22 50 32 55c10-5 18-14 18-24.5C50 19.5 42.5 12 32 12Z" fill="currentColor"/><path d="M18.5 30 28 33 26 39 17 35Z" fill="#1e1f22"/><path d="M45.5 30 36 33 38 39 47 35Z" fill="#1e1f22"/><path d="M32 36 37.5 45 32 49 26.5 45Z" fill="#1e1f22"/><path d="M24 46 27.5 52 30 46Z" fill="#1e1f22"/><path d="M40 46 36.5 52 34 46Z" fill="#1e1f22"/>
+      </svg>
+      <span class="brand-name">XIVIVERITY</span>
+    </div>
+
+    <div class="brand-main">
+      <h2>Место, где твоя компания<br>всегда на связи.</h2>
+      <p>Каналы, история переписки и живые уведомления — собери всех в одном пространстве.</p>
+
+      <div class="mock" aria-hidden="true">
+        <div class="mock-bar">
+          <svg class="hash" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round">
+            <path d="M9 3 7 21M17 3l-2 18M3.5 8.5h17M2.5 15.5h17"/>
+          </svg>
+          <span class="mock-channel">dota-2</span>
+          <span class="mock-divider"></span>
+          <span class="mock-topic">9 в сети</span>
+          <div class="mock-bar-icons">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+              <path d="M21 15a2 2 0 0 1-2 2H8l-4 3V6a2 2 0 0 1 2-2h13a2 2 0 0 1 2 2z"/>
+            </svg>
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+              <path d="M4 6h16M4 12h16M4 18h10"/>
+            </svg>
+          </div>
+        </div>
+
+        <div class="mock-body">
+          <div class="m" style="--i:0">
+            <img class="av av-img" src="/assets/requiem.jpg" alt="">
+            <div class="m-c">
+              <div class="m-h"><b>Реквием по Чечне</b><time>21:02</time></div>
+              <p>Прекрасная душа для моей коллекции</p>
+            </div>
+          </div>
+          <div class="m" style="--i:1">
+            <img class="av av-img" src="/assets/natasha.webp" alt="">
+            <div class="m-c">
+              <div class="m-h"><b>Наташа два баша</b><time>21:03</time></div>
+              <p>Ничто не остановит меня!</p>
+            </div>
+          </div>
+          <div class="m" style="--i:2">
+            <img class="av av-img" src="/assets/ars.jpg" alt="">
+            <div class="m-c">
+              <div class="m-h"><b>Арс Варден</b><time>21:04</time></div>
+              <p>Зет - это Самость, а Самость - это Зет</p>
+            </div>
+          </div>
+          <div class="m" style="--i:3">
+            <img class="av av-img" src="/assets/ehoslem.jpg" alt="">
+            <div class="m-c">
+              <div class="m-h">
+                <b>Эхослем в Детдом</b>
+                <span class="typing-dots"><i></i><i></i><i></i></span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="mock-input">
+          <span>Написать в #dota-2</span>
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+            <path d="m21.4 11.05-9.19 9.19a6 6 0 0 1-8.49-8.49l8.57-8.57A4 4 0 1 1 18 8.84l-8.59 8.57a2 2 0 0 1-2.83-2.83l8.49-8.48"/>
+          </svg>
+        </div>
+      </div>
+    </div>
+
+    <div class="brand-foot">© 2026 XIVIVERITY</div>
+  </aside>
+
+  <!-- ================= form pane ================= -->
+  <main class="form-pane">
+    <div class="form-wrap">
+
+      <div class="mobile-brand">
+        <svg class="mark" viewBox="0 0 64 64" aria-hidden="true">
+          <path d="M15 23 8 9 26 16Z" fill="currentColor"/><path d="M49 23 56 9 38 16Z" fill="currentColor"/><path d="M32 12c-10.5 0-18 7.5-18 18.5C14 41 22 50 32 55c10-5 18-14 18-24.5C50 19.5 42.5 12 32 12Z" fill="currentColor"/><path d="M18.5 30 28 33 26 39 17 35Z" fill="#1e1f22"/><path d="M45.5 30 36 33 38 39 47 35Z" fill="#1e1f22"/><path d="M32 36 37.5 45 32 49 26.5 45Z" fill="#1e1f22"/><path d="M24 46 27.5 52 30 46Z" fill="#1e1f22"/><path d="M40 46 36.5 52 34 46Z" fill="#1e1f22"/>
+        </svg>
+        <span class="brand-name">XIVIVERITY</span>
+      </div>
+
+      <!-- login -->
+      <form id="authForm" class="panel-form active" novalidate>
+        <h1>С возвращением!</h1>
+        <p class="sub">Мы так рады видеть тебя снова</p>
+
+        <div id="alert" class="alert" role="alert"></div>
+
+        <div class="field">
+          <label class="label" for="loginId">Эл. почта или номер телефона <span class="req">*</span></label>
+          <input id="loginId" class="input" type="text" autocomplete="username" spellcheck="false" required autofocus>
+        </div>
+
+        <div class="field">
+          <label class="label" for="loginPwd">Пароль <span class="req">*</span></label>
+          <div class="input-wrap">
+            <input id="loginPwd" class="input" type="password" autocomplete="current-password" required>
+            <button type="button" class="pwd-toggle" id="togglePwd" aria-label="Показать пароль"></button>
+          </div>
+        </div>
+
+        <div class="row-between">
+          <label class="check"><input type="checkbox" id="remember" checked><span>Запомнить меня</span></label>
+          <a class="link-forgot" href="#" id="forgotLink">Забыли пароль?</a>
+        </div>
+
+        <button type="submit" class="btn btn-primary" id="btnLogin">Войти</button>
+
+        <div class="divider">ИЛИ</div>
+
+        <button type="button" class="btn btn-ghost" id="btnQr">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+            <rect x="3" y="3" width="7" height="7" rx="1.2"/>
+            <rect x="14" y="3" width="7" height="7" rx="1.2"/>
+            <rect x="3" y="14" width="7" height="7" rx="1.2"/>
+            <path d="M14 14h3v3h-3zM20 14h1M14 20h1M18 20h3v1"/>
+          </svg>
+          Войти с помощью QR-кода
+        </button>
+
+        <p class="switch">Нужен аккаунт? <a href="#" id="switchToRegister">Зарегистрироваться</a></p>
+      </form>
+
+      <!-- register -->
+      <form id="registerForm" class="panel-form" novalidate>
+        <h1>Создать аккаунт</h1>
+        <p class="sub">Присоединяйся к XIVIVERITY</p>
+
+        <div id="alertReg" class="alert" role="alert"></div>
+
+        <div class="field">
+          <label class="label" for="regEmail">E-mail <span class="req">*</span></label>
+          <input id="regEmail" class="input" type="email" autocomplete="email" spellcheck="false" required>
+        </div>
+
+        <div class="field">
+          <label class="label" for="regDisplay">Отображаемое имя</label>
+          <input id="regDisplay" class="input" type="text" maxlength="32" autocomplete="nickname" spellcheck="false">
+        </div>
+
+        <div class="field">
+          <label class="label" for="regUsername">Имя пользователя <span class="req">*</span></label>
+          <input id="regUsername" class="input" type="text" maxlength="32" autocomplete="username" spellcheck="false" required>
+          <div class="field-hint">Используйте только цифры, буквы, нижнее подчеркивание и точки.</div>
+        </div>
+
+        <div class="field">
+          <label class="label" for="regPwd">Пароль <span class="req">*</span></label>
+          <div class="input-wrap">
+            <input id="regPwd" class="input" type="password" autocomplete="new-password" required>
+            <button type="button" class="pwd-toggle" id="togglePwdReg" aria-label="Показать пароль"></button>
+          </div>
+        </div>
+
+        <div class="field">
+          <label class="label" for="regPwd2">Подтвердите пароль <span class="req">*</span></label>
+          <div class="input-wrap">
+            <input id="regPwd2" class="input" type="password" autocomplete="new-password" required>
+            <button type="button" class="pwd-toggle" id="togglePwdReg2" aria-label="Показать пароль"></button>
+          </div>
+        </div>
+
+        <div class="field">
+          <label class="label">Дата рождения <span class="req">*</span></label>
+          <div class="dob-row">
+            <select id="dobDay" aria-label="День"></select>
+            <select id="dobMonth" aria-label="Месяц"></select>
+            <select id="dobYear" aria-label="Год"></select>
+          </div>
+        </div>
+
+        <button type="submit" class="btn btn-primary" id="btnRegister">Создать аккаунт</button>
+
+        <p class="legal">Регистрируясь, ты принимаешь <a href="#">Правила</a> и <a href="#">Политику конфиденциальности</a> XIVIVERITY.</p>
+
+        <p class="switch">Уже есть аккаунт? <a href="#" id="switchToLogin">Войти</a></p>
+      </form>
+
+      <!-- verification pending -->
+      <div id="verifyPanel" class="panel-form info-panel">
+        <div class="mail-icon">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+            <rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3 7 9 6 9-6"/>
+          </svg>
+        </div>
+        <h1>Подтверди почту</h1>
+        <p class="sub">Открыли письмо на <b id="verifyEmail"></b> и перейди по ссылке, чтобы активировать аккаунт.</p>
+
+        <div class="warn-note">Не нашли письмо? Проверьте папку «Спам» — письма со ссылками часто туда попадают.</div>
+
+        <div id="demoBox" class="demo-box hidden">
+          <div class="demo-title">Демо-режим · SMTP не настроен</div>
+          <p>Письмо сохранено в <code>mail_outbox.txt</code>. Или открой ссылку подтверждения:</p>
+          <a id="devLink" href="#" target="_blank" rel="noopener">Подтвердить почту →</a>
+        </div>
+
+        <div id="verifyAlert" class="alert" role="alert"></div>
+        <button type="button" class="btn btn-ghost" id="btnResend">Отправить письмо ещё раз</button>
+        <p class="switch"><a href="#" id="verifyToLogin">Вернуться ко входу</a></p>
+      </div>
+
+      <!-- forgot password -->
+      <form id="forgotForm" class="panel-form" novalidate>
+        <h1>Восстановление пароля</h1>
+        <p class="sub">Введи почту — пришлём ссылку для сброса</p>
+
+        <div id="alertForgot" class="alert" role="alert"></div>
+
+        <div class="field">
+          <label class="label" for="forgotEmail">Эл. почта <span class="req">*</span></label>
+          <input id="forgotEmail" class="input" type="email" autocomplete="email" spellcheck="false" required>
+        </div>
+
+        <button type="submit" class="btn btn-primary" id="btnForgot">Отправить ссылку</button>
+
+        <div class="warn-note">Не нашли письмо? Проверьте папку «Спам» — письма со ссылками часто туда попадают.</div>
+
+        <div id="forgotDemo" class="demo-box hidden">
+          <div class="demo-title">Демо-режим · ссылка сброса</div>
+          <a id="forgotDevLink" href="#" target="_blank" rel="noopener">Задать новый пароль →</a>
+        </div>
+
+        <p class="switch"><a href="#" id="forgotToLogin">Назад ко входу</a></p>
+      </form>
+
+      <!-- reset password -->
+      <form id="resetForm" class="panel-form" novalidate>
+        <h1>Новый пароль</h1>
+        <p class="sub">Придумай пароль не короче 8 символов</p>
+
+        <div id="alertReset" class="alert" role="alert"></div>
+
+        <div class="field">
+          <label class="label" for="resetPwd">Пароль <span class="req">*</span></label>
+          <div class="input-wrap">
+            <input id="resetPwd" class="input" type="password" autocomplete="new-password" required>
+            <button type="button" class="pwd-toggle" id="toggleResetPwd" aria-label="Показать пароль"></button>
+          </div>
+        </div>
+
+        <div class="field">
+          <label class="label" for="resetPwd2">Подтвердите пароль <span class="req">*</span></label>
+          <div class="input-wrap">
+            <input id="resetPwd2" class="input" type="password" autocomplete="new-password" required>
+            <button type="button" class="pwd-toggle" id="toggleResetPwd2" aria-label="Показать пароль"></button>
+          </div>
+        </div>
+
+        <button type="submit" class="btn btn-primary" id="btnReset">Сохранить пароль</button>
+        <p class="switch"><a href="#" id="resetToLogin">Ко входу</a></p>
+      </form>
+
+    </div>
+  </main>
+</div>
+
+<script>
+"use strict";
+
+const EYE = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M2.2 12S5.8 5.4 12 5.4 21.8 12 21.8 12 18.2 18.6 12 18.6 2.2 12 2.2 12Z"/><circle cx="12" cy="12" r="3.1"/></svg>';
+const EYE_OFF = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3l18 18"/><path d="M10.6 6.1A9.9 9.9 0 0 1 12 6c6.2 0 9.8 6 9.8 6a17.4 17.4 0 0 1-3.4 4.1"/><path d="M6.3 7.8A17.3 17.3 0 0 0 2.2 12S5.8 18 12 18a9.6 9.6 0 0 0 4.1-.9"/><path d="M9.9 9.9a3 3 0 0 0 4.2 4.2"/></svg>';
+
+const authForm = document.getElementById("authForm");
+const registerForm = document.getElementById("registerForm");
+const verifyPanel = document.getElementById("verifyPanel");
+const forgotForm = document.getElementById("forgotForm");
+const resetForm = document.getElementById("resetForm");
+const panels = [authForm, registerForm, verifyPanel, forgotForm, resetForm];
+
+const alertEl = document.getElementById("alert");
+const alertReg = document.getElementById("alertReg");
+const alertForgot = document.getElementById("alertForgot");
+const alertReset = document.getElementById("alertReset");
+const verifyAlert = document.getElementById("verifyAlert");
+
+const demoBox = document.getElementById("demoBox");
+const devLink = document.getElementById("devLink");
+const forgotDemo = document.getElementById("forgotDemo");
+const forgotDevLink = document.getElementById("forgotDevLink");
+
+let pendingEmail = "";
+const resetToken = new URLSearchParams(location.search).get("reset") || "";
+
+document.querySelectorAll(".pwd-toggle").forEach(function (btn) {
+  btn.innerHTML = EYE;
+  btn.addEventListener("click", function () {
+    const input = btn.parentElement.querySelector("input");
+    const visible = input.type === "text";
+    input.type = visible ? "password" : "text";
+    btn.innerHTML = visible ? EYE : EYE_OFF;
+    btn.setAttribute("aria-label", visible ? "Показать пароль" : "Скрыть пароль");
+  });
+});
+
+function showAlert(el, msg, type) {
+  el.textContent = msg;
+  el.className = "alert " + type;
+  el.classList.remove("shake");
+  void el.offsetWidth;
+  el.classList.add("shake");
+}
+function clearAlert(el) {
+  el.className = "alert";
+  el.textContent = "";
+}
+function setLoading(btn, loading) {
+  btn.classList.toggle("is-loading", loading);
+  btn.disabled = loading;
+}
+function showPanel(panel) {
+  panels.forEach(function (f) { f.classList.remove("active", "enter"); });
+  panel.classList.add("active", "enter");
+  panel.addEventListener("animationend", function () {
+    panel.classList.remove("enter");
+  }, { once: true });
+  panels.forEach(function (f) {
+    const a = f.querySelector(".alert");
+    if (a) clearAlert(a);
+  });
+  const first = panel.querySelector("input");
+  if (first) first.focus();
+}
+function showDevLink(box, linkEl, link) {
+  if (!link) return;
+  linkEl.href = link;
+  box.classList.remove("hidden");
+}
+function linkClick(id, target) {
+  document.getElementById(id).addEventListener("click", function (e) {
+    e.preventDefault();
+    showPanel(target);
+  });
+}
+async function postJSON(url, body) {
+  return fetch(url, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify(body)
+  });
+}
+function netError(el) {
+  showAlert(el, "Не удалось связаться с сервером. Проверь подключение.", "error");
+}
+
+linkClick("switchToRegister", registerForm);
+linkClick("switchToLogin", authForm);
+linkClick("forgotLink", forgotForm);
+linkClick("forgotToLogin", authForm);
+linkClick("verifyToLogin", authForm);
+linkClick("resetToLogin", authForm);
+
+/* ---------- login ---------- */
+authForm.addEventListener("submit", async function (e) {
+  e.preventDefault();
+  clearAlert(alertEl);
+  const id = document.getElementById("loginId").value.trim();
+  const pwd = document.getElementById("loginPwd").value;
+  if (!id || !pwd) { showAlert(alertEl, "Заполни все поля, чтобы продолжить.", "error"); return; }
+
+  const btn = document.getElementById("btnLogin");
+  setLoading(btn, true);
+  try {
+    const res = await postJSON("/api/login", {
+      login: id,
+      password: pwd,
+      remember: document.getElementById("remember").checked
+    });
+    const data = await res.json().catch(function () { return {}; });
+    if (res.ok && data.ok) { location.href = "/index.html"; return; }
+    if (data.needs_verification) {
+      pendingEmail = data.email || id;
+      document.getElementById("verifyEmail").textContent = pendingEmail;
+      showPanel(verifyPanel);
+      showAlert(verifyAlert, data.error || "Подтверди почту.", "error");
+      return;
+    }
+    showAlert(alertEl, data.error || "Неверный логин или пароль.", "error");
+  } catch (err) {
+    netError(alertEl);
+  } finally {
+    setLoading(btn, false);
+  }
+});
+
+/* ---------- registration ---------- */
+registerForm.addEventListener("submit", async function (e) {
+  e.preventDefault();
+  clearAlert(alertReg);
+  const email = document.getElementById("regEmail").value.trim();
+  const display = document.getElementById("regDisplay").value.trim();
+  const user = document.getElementById("regUsername").value.trim();
+  const pwd = document.getElementById("regPwd").value;
+  const pwd2 = document.getElementById("regPwd2").value;
+  const dob = [document.getElementById("dobYear").value,
+               document.getElementById("dobMonth").value,
+               document.getElementById("dobDay").value].join("-");
+
+  if (!email || !user || !pwd || !pwd2) { showAlert(alertReg, "Заполни все поля, чтобы продолжить.", "error"); return; }
+  if (!/^[^@\s]+@[^@\s]+\.[^@\s]{2,}$/.test(email)) { showAlert(alertReg, "Похоже, в адресе почты опечатка.", "error"); return; }
+  if (!/^[\w.]{3,32}$/.test(user)) { showAlert(alertReg, "Имя пользователя: только цифры, буквы, подчёркивание и точки.", "error"); return; }
+  if (pwd.length < 8) { showAlert(alertReg, "Пароль должен быть не короче 8 символов.", "error"); return; }
+  if (pwd !== pwd2) { showAlert(alertReg, "Пароли не совпадают.", "error"); return; }
+  if (!document.getElementById("dobYear").value || !document.getElementById("dobMonth").value || !document.getElementById("dobDay").value) {
+    showAlert(alertReg, "Укажи дату рождения.", "error"); return;
+  }
+
+  const btn = document.getElementById("btnRegister");
+  setLoading(btn, true);
+  try {
+    const res = await postJSON("/api/register", {
+      email: email,
+      username: user,
+      display_name: display || user,
+      dob: dob,
+      password: pwd,
+    });
+    const data = await res.json().catch(function () { return {}; });
+    if (res.ok && data.ok) {
+      pendingEmail = data.email || email;
+      document.getElementById("verifyEmail").textContent = pendingEmail;
+      demoBox.classList.add("hidden");
+      showDevLink(demoBox, devLink, data.dev_link);
+      showPanel(verifyPanel);
+    } else {
+      showAlert(alertReg, data.error || "Не удалось создать аккаунт.", "error");
+    }
+  } catch (err) {
+    netError(alertReg);
+  } finally {
+    setLoading(btn, false);
+  }
+});
+
+/* ---------- resend verification ---------- */
+document.getElementById("btnResend").addEventListener("click", async function () {
+  if (!pendingEmail) return;
+  const btn = this;
+  setLoading(btn, true);
+  try {
+    const res = await postJSON("/api/resend", { email: pendingEmail });
+    const data = await res.json().catch(function () { return {}; });
+    if (data.ok) {
+      showDevLink(demoBox, devLink, data.dev_link);
+      showAlert(verifyAlert, "Письмо отправлено повторно.", "success");
+    } else {
+      showAlert(verifyAlert, data.error || "Не удалось отправить письмо.", "error");
+    }
+  } catch (err) {
+    netError(verifyAlert);
+  } finally {
+    setLoading(btn, false);
+  }
+});
+
+/* ---------- forgot password ---------- */
+forgotForm.addEventListener("submit", async function (e) {
+  e.preventDefault();
+  clearAlert(alertForgot);
+  const email = document.getElementById("forgotEmail").value.trim();
+  if (!email) { showAlert(alertForgot, "Введи адрес почты.", "error"); return; }
+
+  const btn = document.getElementById("btnForgot");
+  setLoading(btn, true);
+  try {
+    const res = await postJSON("/api/forgot", { email: email });
+    const data = await res.json().catch(function () { return {}; });
+    if (data.ok) {
+      showDevLink(forgotDemo, forgotDevLink, data.dev_link);
+      showAlert(alertForgot, "Если аккаунт существует, ссылка отправлена на почту.", "success");
+    } else {
+      showAlert(alertForgot, data.error || "Не удалось отправить ссылку.", "error");
+    }
+  } catch (err) {
+    netError(alertForgot);
+  } finally {
+    setLoading(btn, false);
+  }
+});
+
+/* ---------- reset password ---------- */
+resetForm.addEventListener("submit", async function (e) {
+  e.preventDefault();
+  clearAlert(alertReset);
+  const pwd = document.getElementById("resetPwd").value;
+  const pwd2 = document.getElementById("resetPwd2").value;
+  if (pwd.length < 8) { showAlert(alertReset, "Пароль должен быть не короче 8 символов.", "error"); return; }
+  if (pwd !== pwd2) { showAlert(alertReset, "Пароли не совпадают.", "error"); return; }
+  if (!resetToken) { showAlert(alertReset, "Ссылка сброса не найдена.", "error"); return; }
+
+  const btn = document.getElementById("btnReset");
+  setLoading(btn, true);
+  try {
+    const res = await postJSON("/api/reset", { token: resetToken, password: pwd });
+    const data = await res.json().catch(function () { return {}; });
+    if (res.ok && data.ok) {
+      showPanel(authForm);
+      showAlert(alertEl, "Пароль изменён. Войди с новым паролем.", "success");
+    } else {
+      showAlert(alertReset, data.error || "Не удалось сменить пароль.", "error");
+    }
+  } catch (err) {
+    netError(alertReset);
+  } finally {
+    setLoading(btn, false);
+  }
+});
+
+document.getElementById("btnQr").addEventListener("click", function () {
+  showAlert(alertEl, "Открой XIVIVERITY на телефоне и отсканируй код с экрана.", "success");
+});
+
+/* inline validation feedback */
+[["loginId", alertEl], ["loginPwd", alertEl],
+ ["regEmail", alertReg], ["regUsername", alertReg], ["regPwd", alertReg], ["regPwd2", alertReg],
+ ["forgotEmail", alertForgot], ["resetPwd", alertReset], ["resetPwd2", alertReset]
+].forEach(function (pair) {
+  document.getElementById(pair[0]).addEventListener("input", function () { clearAlert(pair[1]); });
+});
+
+/* ---------- date of birth selects ---------- */
+(function fillDob() {
+  const day = document.getElementById("dobDay");
+  const month = document.getElementById("dobMonth");
+  const year = document.getElementById("dobYear");
+  const months = ["Январь", "Февраль", "Март", "Апрель", "Май", "Июнь",
+                  "Июль", "Август", "Сентябрь", "Октябрь", "Ноябрь", "Декабрь"];
+  day.innerHTML = '<option value="">День</option>';
+  month.innerHTML = '<option value="">Месяц</option>';
+  year.innerHTML = '<option value="">Год</option>';
+  for (let d = 1; d <= 31; d++) day.add(new Option(String(d), String(d).padStart(2, "0")));
+  months.forEach(function (m, i) { month.add(new Option(m, String(i + 1).padStart(2, "0"))); });
+  const now = new Date().getFullYear();
+  for (let y = now; y >= 1900; y--) year.add(new Option(String(y), String(y)));
+})();
+
+/* opened from a password reset link */
+if (resetToken) showPanel(resetForm);
+</script>
+</body>
+</html>

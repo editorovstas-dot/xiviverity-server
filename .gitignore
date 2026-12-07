@@ -1,0 +1,40 @@
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.Python
+env/
+venv/
+.venv/
+ENV/
+
+# Data / sessions (регенерируются сервером, не хранить в Git)
+db.json
+accounts.json
+sessions.json
+mail_outbox.txt
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Logs
+*.log
+
+# Executables / binaries
+*.exe
+*.dll
+
+# Local run state
+.local-run/
+
+# Environment
+.env
+.env.local
+
+# IDE
+.vscode/
+.idea/
+*.swp
+*.swo

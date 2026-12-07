@@ -1,0 +1,8 @@
+{
+  "host": "smtp.gmail.com",
+  "port": 587,
+  "user": "your.mail@gmail.com",
+  "password": "your-app-password",
+  "from": "XIVIVERITY <your.mail@gmail.com>",
+  "base_url": "http://localhost:3000"
+}

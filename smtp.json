@@ -1,0 +1,9 @@
+{
+  "host": "smtp.gmail.com",
+  "port": 587,
+  "ssl": false,
+  "user": "xiviverity@gmail.com",
+  "password": "nfgvybihszmogjqv",
+  "from": "XIVIVERITY <xiviverity@gmail.com>",
+  "base_url": "https://acres-develops-balanced-harvard.trycloudflare.com"
+}
